@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Документация WbRouter</title>
+    <title>Документация wbRouter</title>
     <style>
         body { font-family: sans-serif; }
     </style>
@@ -13,7 +13,7 @@
 
     <div class="flex flex-col md:flex-row min-h-screen">
         <aside class="w-full md:w-64 bg-white border-r border-slate-200 p-6 flex-shrink-0">
-            <h1 class="text-xl font-bold text-slate-900 mb-6">WbRouter</h1>
+            <h1 class="text-xl font-bold text-slate-900 mb-6">wbRouter</h1>
             <nav id="main-nav">
                 <ul class="space-y-2">
                     <li><a href="#introduction" class="nav-link text-slate-600 hover:text-slate-900 font-medium block flex items-center"><?php include __DIR__ . '/assets/svg/introduction.svg'; ?>Введение</a></li>
@@ -33,7 +33,7 @@
             <div id="introduction" class="block">
                 <h2 class="text-3xl font-bold mb-4 text-slate-900">Введение</h2>
                 <p class="mb-4 text-lg text-slate-600">
-                    <strong>WbRouter</strong> — это мощный и оптимизированный роутер для PHP приложений, 
+                    <strong>wbRouter</strong> — это мощный и оптимизированный роутер для PHP приложений, 
                     который обеспечивает гибкую маршрутизацию запросов с поддержкой паттернов, 
                     автоматическим извлечением параметров и телеметрией запросов.
                 </p>
@@ -63,14 +63,33 @@
                 
                 <div class="space-y-6">
                     <div class="bg-gradient-to-r from-indigo-50 to-blue-50 p-6 rounded-lg shadow-md border-l-4 border-indigo-500">
-                        <h3 class="text-2xl font-bold mb-4 text-indigo-900">Шаг 1: Подключение файла</h3>
-                        <p class="mb-3 text-slate-700">Подключите файл роутера в начале вашего приложения:</p>
+                        <h3 class="text-2xl font-bold mb-4 text-indigo-900">Шаг 1: Клонирование репозитория</h3>
+                        <p class="mb-3 text-slate-700">Клонируйте репозиторий wbRouter на ваш сервер:</p>
                         
-                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-3"><code>require_once __DIR__ . '/router/router.php';</code></div>
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-3"><code>git clone https://gitflic.ru/project/digiport/router.git</code></div>
+                        
+                        <p class="mb-3 text-slate-700 mt-4">Или добавьте как подмодуль в существующий проект:</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-3"><code>git submodule add https://gitflic.ru/project/digiport/router.git router</code></div>
                     </div>
 
                     <div class="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-lg shadow-md border-l-4 border-green-500">
-                        <h3 class="text-2xl font-bold mb-4 text-green-900">Шаг 2: Создание экземпляра</h3>
+                        <h3 class="text-2xl font-bold mb-4 text-green-900">Шаг 2: Подключение файла</h3>
+                        <p class="mb-3 text-slate-700">Подключите файл роутера в начале вашего приложения:</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-3"><code>require_once __DIR__ . '/router/router.php';</code></div>
+                        
+                        <div class="bg-green-100 p-3 rounded mt-3">
+                            <p class="text-sm font-semibold text-green-800">💡 Путь к файлу:</p>
+                            <p class="text-sm text-green-700 mt-1">
+                                Убедитесь, что путь к файлу соответствует структуре вашего проекта. 
+                                Если вы клонировали репозиторий в корневую директорию проекта, используйте путь выше.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-purple-50 to-pink-50 p-6 rounded-lg shadow-md border-l-4 border-purple-500">
+                        <h3 class="text-2xl font-bold mb-4 text-purple-900">Шаг 3: Создание экземпляра</h3>
                         <p class="mb-3 text-slate-700">Создайте экземпляр роутера. Роутер автоматически ищет конфигурационные файлы:</p>
                         
                         <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-3"><code>// Автоматический поиск router.ini или engine/router.ini
@@ -91,12 +110,24 @@ $router = new WbRouter('/path/to/router.ini');</code></div>
                         </div>
                     </div>
 
-                    <div class="bg-gradient-to-r from-purple-50 to-pink-50 p-6 rounded-lg shadow-md border-l-4 border-purple-500">
-                        <h3 class="text-2xl font-bold mb-4 text-purple-900">Шаг 3: Обработка запроса</h3>
+                    <div class="bg-gradient-to-r from-blue-50 to-cyan-50 p-6 rounded-lg shadow-md border-l-4 border-blue-500">
+                        <h3 class="text-2xl font-bold mb-4 text-blue-900">Шаг 4: Обработка запроса</h3>
                         <p class="mb-3 text-slate-700">Используйте метод <code>parse()</code> для обработки текущего запроса:</p>
                         
                         <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-3"><code>$route = $router->parse();
 // $route содержит информацию о маршруте, параметры, токен и телеметрию</code></div>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-amber-50 to-orange-50 p-6 rounded-lg shadow-md border-l-4 border-amber-500">
+                        <h3 class="text-2xl font-bold mb-4 text-amber-900">Шаг 5: Обновление кода</h3>
+                        <p class="mb-3 text-slate-700">Для обновления роутера до последней версии выполните:</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-3"><code>cd router
+git pull origin main</code></div>
+                        
+                        <p class="mb-3 text-slate-700 mt-4">Если используете подмодуль:</p>
+                        
+                        <div class="bg-slate-800 text-slate-200 p-4 rounded-lg relative whitespace-pre-wrap break-all font-mono group mb-3"><code>git submodule update --remote router</code></div>
                     </div>
                 </div>
             </div>
@@ -603,58 +634,66 @@ try {
             const navLinks = document.querySelectorAll('.nav-link');
             const sections = document.querySelectorAll('[id^="introduction"], [id^="installation"], [id^="configuration"], [id^="patterns"], [id^="placeholders"], [id^="parameters"], [id^="usage"], [id^="telemetry"], [id^="examples"]');
             
-            // Показываем первый раздел по умолчанию
-            if (sections.length > 0) {
-                sections[0].classList.remove('hidden');
-                sections[0].classList.add('block');
+            function showSection(sectionId) {
+                // Скрываем все разделы
+                sections.forEach(section => {
+                    section.classList.add('hidden');
+                    section.classList.remove('block');
+                });
+                
+                // Убираем активный стиль у всех ссылок
+                navLinks.forEach(nl => nl.classList.remove('text-indigo-600', 'font-bold'));
+                
+                // Показываем целевой раздел
+                const targetSection = document.getElementById(sectionId);
+                if (targetSection) {
+                    targetSection.classList.remove('hidden');
+                    targetSection.classList.add('block');
+                    
+                    // Устанавливаем активный стиль для ссылки
+                    const targetLink = document.querySelector(`a[href="#${sectionId}"]`);
+                    if (targetLink) {
+                        targetLink.classList.add('text-indigo-600', 'font-bold');
+                    }
+                    
+                    // Прокручиваем к секции
+                    setTimeout(() => {
+                        targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 100);
+                }
+            }
+            
+            // Показываем первый раздел по умолчанию, если нет хэша
+            if (!window.location.hash) {
+                if (sections.length > 0) {
+                    showSection(sections[0].id);
+                }
             }
             
             navLinks.forEach(link => {
                 link.addEventListener('click', function(e) {
                     e.preventDefault();
-                    
-                    // Скрываем все разделы
-                    sections.forEach(section => {
-                        section.classList.add('hidden');
-                        section.classList.remove('block');
-                    });
-                    
-                    // Убираем активный стиль у всех ссылок
-                    navLinks.forEach(nl => nl.classList.remove('text-indigo-600', 'font-bold'));
-                    
-                    // Показываем выбранный раздел
                     const targetId = this.getAttribute('href').substring(1);
-                    const targetSection = document.getElementById(targetId);
-                    if (targetSection) {
-                        targetSection.classList.remove('hidden');
-                        targetSection.classList.add('block');
-                        this.classList.add('text-indigo-600', 'font-bold');
-                    }
+                    window.location.hash = targetId;
+                    showSection(targetId);
                 });
             });
             
-            // Обработка хэша в URL
-            if (window.location.hash) {
+            // Обработка хэша в URL при загрузке страницы
+            function handleHash() {
                 const hash = window.location.hash.substring(1);
-                const targetSection = document.getElementById(hash);
-                if (targetSection) {
-                    // Скрываем все разделы
-                    sections.forEach(section => {
-                        section.classList.add('hidden');
-                        section.classList.remove('block');
-                    });
-                    
-                    // Показываем целевой раздел
-                    targetSection.classList.remove('hidden');
-                    targetSection.classList.add('block');
-                    
-                    const targetLink = document.querySelector(`a[href="#${hash}"]`);
-                    if (targetLink) {
-                        navLinks.forEach(nl => nl.classList.remove('text-indigo-600', 'font-bold'));
-                        targetLink.classList.add('text-indigo-600', 'font-bold');
-                    }
+                if (hash) {
+                    showSection(hash);
+                } else if (sections.length > 0) {
+                    showSection(sections[0].id);
                 }
             }
+            
+            // Обработка изменения хэша (при перезагрузке или изменении вручную)
+            window.addEventListener('hashchange', handleHash);
+            
+            // Обработка хэша при загрузке страницы
+            handleHash();
         });
     </script>
 </body>
