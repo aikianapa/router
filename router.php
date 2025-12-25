@@ -161,9 +161,32 @@ class wbRouter {
         $remoteAddr = $_SERVER['REMOTE_ADDR'] ?? '';
         $localreq = ($remoteAddr === gethostbyname($hostname));
 
-        // Пути приложения и движка (если установлены в окружении)
-        $pathApp = $_ENV['path_app'] ?? $_SERVER['DOCUMENT_ROOT'] ?? '';
-        $pathEngine = $pathApp.'/engine';
+        // Пути приложения и движка
+        // НЕ полагаемся только на DOCUMENT_ROOT (часто указывает на /var/www, а проект лежит в /var/www/wbnew)
+        $pathApp = $_ENV['path_app'] ?? ($_SERVER['DOCUMENT_ROOT'] ?? '');
+        $pathApp = rtrim((string)$pathApp, '/');
+
+        // Fallback: определить app root относительно расположения самого движка
+        // router.php находится в {app}/engine/router/router.php
+        $defaultApp = realpath(dirname(__DIR__, 2));       // {app}
+        $defaultEngine = realpath(dirname(__DIR__));       // {app}/engine
+
+        // Если DOCUMENT_ROOT не совпадает с проектом — подменяем на defaultApp
+        if (!$pathApp || !is_dir($pathApp) || !is_dir($pathApp . '/engine')) {
+            // Доп. fallback через SCRIPT_FILENAME (на случай нестандартного деплоя)
+            $scriptDir = isset($_SERVER['SCRIPT_FILENAME']) ? dirname($_SERVER['SCRIPT_FILENAME']) : '';
+            if ($scriptDir && is_dir($scriptDir . '/engine')) {
+                $pathApp = $scriptDir;
+            } else {
+                $pathApp = $defaultApp ?: $pathApp;
+            }
+            $pathApp = rtrim((string)$pathApp, '/');
+        }
+
+        $pathEngine = $pathApp . '/engine';
+        if (!is_dir($pathEngine)) {
+            $pathEngine = $defaultEngine ?: $pathEngine;
+        }
 
         // Проверка существования файла
         $file = null;
