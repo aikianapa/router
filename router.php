@@ -1,6 +1,6 @@
 <?php
 
-class Router {
+class wbRouter {
     private $routes = [];
     private $compiledRoutes = []; // Кеш скомпилированных регулярок
     private $bearerToken = null;
