@@ -1,6 +1,6 @@
 <?php
 
-class WbRouter {
+class Router {
     private $routes = [];
     private $compiledRoutes = []; // Кеш скомпилированных регулярок
     private $bearerToken = null;
@@ -9,34 +9,22 @@ class WbRouter {
     private static $bodyCache = null; // Кеш для php://input
 
     public function __construct($iniFile = null) {
-        if ($iniFile) {
-            $this->loadRoutes($iniFile);
-            $this->compileRoutes();
+        if (!$iniFile) {
+            // Определяем корневую директорию проекта
+            $rootDir = $_SERVER['DOCUMENT_ROOT'] ?: dirname(__DIR__, 2);
+            
+            // Пробуем найти router.ini в корне проекта
+            $iniFile = $rootDir.'/router.ini';
+            file_exists($iniFile) ? $this->loadRoutes($iniFile) : 0;
+            $iniFile = $rootDir.'/engine/router.ini';
+            file_exists($iniFile) ? $this->loadRoutes($iniFile) : 0;
         } else {
-            // Определяем корневую папку проекта
-            if (isset($_SERVER['DOCUMENT_ROOT'])) {
-                $rootPath = $_SERVER['DOCUMENT_ROOT'];
-            } else {
-                // Для CLI режима определяем путь относительно текущего файла
-                $rootPath = dirname(__DIR__, 2);
-            }
-            $routes = [
-                $rootPath . '/engine/router.ini', 
-                $rootPath . '/router.ini',
-            ]; 
-            foreach ($routes as $route) {
-                if (file_exists($route)) {
-                    $this->loadRoutes($route);
-                    $this->compileRoutes();
-                }
-            }
+            $this->loadRoutes($iniFile);
         }
+        $this->compileRoutes(); // Прекомпиляция при инициализации
     }
 
-    private function loadRoutes($iniFile = null) {
-        if ($iniFile === null) {
-            return [];
-        }
+    private function loadRoutes($iniFile) {
         if (!file_exists($iniFile)) {
             throw new Exception("Router configuration file not found");
         }
@@ -240,26 +228,12 @@ class WbRouter {
 
     private function patternToRegex($pattern) {
         $pattern = trim($pattern, '/');
-        // Обрабатываем экранированные точки (\.ext) до preg_quote
-        // Ищем обратный слэш и точку буквально в исходной строке
-        $extensions = [];
-        $pattern = preg_replace_callback('/\\\\\\.([a-zA-Z0-9]+)/', function($matches) use (&$extensions) {
-            $marker = '__EXT_' . count($extensions) . '__';
-            $extensions[$marker] = '\\.' . preg_quote($matches[1], '/');
-            return $marker; // Возвращаем маркер без обратного слэша
-        }, $pattern);
-        
         $regex = preg_quote($pattern, '/');
-        
-        // Восстанавливаем расширения файлов
-        foreach ($extensions as $marker => $ext) {
-            $regex = str_replace(preg_quote($marker, '/'), $ext, $regex);
-        }
-        
         // Заменяем escaped версии наших паттернов обратно на регулярки
+        // Поддерживаем как :right, так и :end для совместимости
         $regex = str_replace(
-            ['\:any', '\:str', '\:num', '\:end'],
-            ['([^\/]+)', '([a-zA-Z]+)', '([0-9]+)', '(.+)'],
+            ['\:any', '\:str', '\:num', '\:right', '\:end'],
+            ['([^\/]+)', '([a-zA-Z]+)', '([0-9]+)', '(.*)', '(.*)'],
             $regex
         );
         return '/^' . $regex . '$/';
@@ -351,8 +325,8 @@ class WbRouter {
 
         $token = $this->extractBearerToken();
 
-        $requestUri = $url ?? $_SERVER['REQUEST_URI'];
-        $requestMethod = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+        $requestUri = $url ?? @$_SERVER['REQUEST_URI'];
+        $requestMethod = @$_SERVER['REQUEST_METHOD'] ?? 'GET';
 
         $parsedUrl = parse_url($requestUri);
         $path = $parsedUrl['path'] ?? '';
