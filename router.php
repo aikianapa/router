@@ -42,7 +42,8 @@ class wbRouter {
         }
         $newRoutes = $config['router'];
         if ($merge) {
-            $this->routes = array_merge($this->routes, $newRoutes);
+            // Маршруты app первыми, чтобы при dispatch они проверялись до общих маршрутов engine (например /:any/:any)
+            $this->routes = array_merge($newRoutes, array_diff_key($this->routes, $newRoutes));
         } else {
             $this->routes = $newRoutes;
         }
