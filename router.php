@@ -13,18 +13,26 @@ class wbRouter {
             // Определяем корневую директорию проекта
             $rootDir = $_SERVER['DOCUMENT_ROOT'] ?: dirname(__DIR__, 2);
             
-            // Пробуем найти router.ini в корне проекта
-            $iniFile = $rootDir.'/router.ini';
-            file_exists($iniFile) ? $this->loadRoutes($iniFile) : 0;
-            $iniFile = $rootDir.'/engine/router.ini';
-            file_exists($iniFile) ? $this->loadRoutes($iniFile) : 0;
+            // Сначала маршруты engine, затем app (app перекрывает engine при совпадении путей)
+            $engineIni = $rootDir.'/engine/router.ini';
+            if (file_exists($engineIni)) {
+                $this->loadRoutes($engineIni);
+            }
+            $appIni = $rootDir.'/router.ini';
+            if (file_exists($appIni)) {
+                $this->loadRoutes($appIni, true);
+            }
         } else {
             $this->loadRoutes($iniFile);
         }
         $this->compileRoutes(); // Прекомпиляция при инициализации
     }
 
-    private function loadRoutes($iniFile) {
+    /**
+     * @param string $iniFile путь к router.ini
+     * @param bool $merge true — объединить с существующими маршрутами (новые перекрывают при совпадении ключа)
+     */
+    private function loadRoutes($iniFile, $merge = false) {
         if (!file_exists($iniFile)) {
             throw new Exception("Router configuration file not found");
         }
@@ -32,7 +40,12 @@ class wbRouter {
         if (!isset($config['router'])) {
             throw new Exception("No router section in configuration file");
         }
-        $this->routes = $config['router'];
+        $newRoutes = $config['router'];
+        if ($merge) {
+            $this->routes = array_merge($this->routes, $newRoutes);
+        } else {
+            $this->routes = $newRoutes;
+        }
     }
 
     /**
