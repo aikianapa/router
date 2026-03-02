@@ -367,6 +367,7 @@ class wbRouter {
 
         $parsedUrl = parse_url($requestUri);
         $path = $parsedUrl['path'] ?? '';
+        $path = rawurldecode($path);
         $queryString = $parsedUrl['query'] ?? '';
 
         $route = $this->dispatch($path);
