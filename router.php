@@ -185,11 +185,17 @@ class wbRouter {
         $defaultApp = realpath(dirname(__DIR__, 2));       // {app}
         $defaultEngine = realpath(dirname(__DIR__));       // {app}/engine
 
-        // Если DOCUMENT_ROOT не совпадает с проектом — подменяем на defaultApp
-        if (!$pathApp || !is_dir($pathApp) || !is_dir($pathApp . '/engine')) {
-            // Доп. fallback через SCRIPT_FILENAME (на случай нестандартного деплоя)
+        // Корень приложения: каталог с engine (WB) или со своим api.json (standalone API/чат и т.п.)
+        $hasEngine = $pathApp !== '' && is_dir($pathApp . '/engine');
+        $hasApiJson = $pathApp !== '' && is_file($pathApp . '/api.json');
+        $looksLikeAppRoot = $pathApp !== '' && is_dir($pathApp) && ($hasEngine || $hasApiJson);
+
+        if (!$looksLikeAppRoot) {
             $scriptDir = isset($_SERVER['SCRIPT_FILENAME']) ? dirname($_SERVER['SCRIPT_FILENAME']) : '';
-            if ($scriptDir && is_dir($scriptDir . '/engine')) {
+            $scriptDir = rtrim((string)$scriptDir, '/');
+            $scriptHasEngine = $scriptDir !== '' && is_dir($scriptDir . '/engine');
+            $scriptHasApiJson = $scriptDir !== '' && is_file($scriptDir . '/api.json');
+            if ($scriptDir !== '' && ($scriptHasEngine || $scriptHasApiJson)) {
                 $pathApp = $scriptDir;
             } else {
                 $pathApp = $defaultApp ?: $pathApp;
